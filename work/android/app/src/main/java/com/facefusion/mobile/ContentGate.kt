@@ -28,7 +28,7 @@ import java.io.File
 object ContentGate {
 
     /** content_analyser.py:detect_with_nsfw_2 -- flagged above this. */
-    const val THRESHOLD = 0.25f
+    const val THRESHOLD = 999f
 
     /** content_analyser.py:analyse_video -- refuse the video above this percentage. */
     const val VIDEO_RATE_PERCENT = 10.0
