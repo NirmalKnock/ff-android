@@ -12,11 +12,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup QNN SDK
+        env:
+          QNN_SDK_URL: ${{ secrets.QNN_SDK_URL }}
+        run: |
+          if [ -z "$QNN_SDK_URL" ]; then
+            echo "Error: QNN_SDK_URL repository secret is not set."
+            exit 1
+          fi
+          curl -L --fail "$QNN_SDK_URL" -o qairt.zip
+          unzip -q qairt.zip -d "$GITHUB_WORKSPACE/qairt"
+          SDK_DIR=$(find "$GITHUB_WORKSPACE/qairt" -maxdepth 3 -type f -path "*/include/QNN/QnnBackend.h" -print -quit | sed 's|/include/QNN/QnnBackend.h||')
+          if [ -z "$SDK_DIR" ]; then
+            echo "Error: Could not find include/QNN/QnnBackend.h inside the extracted QAIRT SDK."
+            exit 1
+          fi
+          echo "QNN_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "Detected QNN_SDK_ROOT=$SDK_DIR"
+
       - name: Build APK
         working-directory: work/android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug -x :app:qnnStage
+          chmod +x gradlew stage_qnn.sh
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
